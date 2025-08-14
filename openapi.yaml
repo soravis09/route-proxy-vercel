@@ -1,0 +1,108 @@
+openapi: 3.1.0
+info:
+  title: Route Proxy
+  version: 1.0.0
+servers:
+  - url: https://YOUR_VERCEL_URL
+paths:
+  /api/route:
+    post:
+      operationId: computeRoute
+      summary: Get driving route with traffic and polyline
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [origin, destination]
+              properties:
+                origin:
+                  type: object
+                  required: [lat, lng]
+                  properties:
+                    lat: { type: number }
+                    lng: { type: number }
+                destination:
+                  type: object
+                  required: [lat, lng]
+                  properties:
+                    lat: { type: number }
+                    lng: { type: number }
+                waypoints:
+                  type: array
+                  items:
+                    type: object
+                    required: [lat, lng]
+                    properties:
+                      lat: { type: number }
+                      lng: { type: number }
+                departureTime:
+                  type: string
+                  description: ISO8601 datetime, or 'now'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  distance_m: { type: number }
+                  duration_s: { type: number }
+                  polyline: { type: string, nullable: true }
+                  legs:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        distance_m: { type: number }
+                        duration_s: { type: number }
+  /api/matrix:
+    post:
+      operationId: distanceMatrix
+      summary: Distance matrix with traffic-aware durations
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [origins, destinations]
+              properties:
+                origins:
+                  type: array
+                  items:
+                    type: object
+                    required: [lat, lng]
+                    properties:
+                      lat: { type: number }
+                      lng: { type: number }
+                destinations:
+                  type: array
+                  items:
+                    type: object
+                    required: [lat, lng]
+                    properties:
+                      lat: { type: number }
+                      lng: { type: number }
+                departure_time:
+                  type: string
+                  description: ISO8601 datetime or 'now'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  matrix:
+                    type: array
+                    items:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          distance_m: { type: number, nullable: true }
+                          duration_s: { type: number, nullable: true }
